@@ -1,0 +1,10 @@
+{
+  "id": "leak-watch",
+  "name": "Oil and Gas Leak Watch",
+  "version": "0.1.0",
+  "description": "Load Oil and Gas Leak Watch layers from a leakwatch OGC API - Features service or a GeoJSON URL.",
+  "entry": "index.js",
+  "engines": [
+    "maplibre"
+  ]
+}

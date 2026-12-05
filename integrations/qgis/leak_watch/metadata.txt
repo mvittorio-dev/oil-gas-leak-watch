@@ -1,0 +1,12 @@
+[general]
+name=Oil and Gas Leak Watch
+qgisMinimumVersion=3.22
+description=Load Oil and Gas Leak Watch layers into QGIS from a running OGC API - Features service or from the local Python package.
+version=0.1.0
+author=Michele Vittorio
+email=362507641+mvittorio-dev@users.noreply.github.com
+about=Adds a menu under Plugins > Oil and Gas Leak Watch. "Connect to service" adds every collection of a leakwatch OGC API - Features service as a live layer (OAPIF provider). "Build layers locally" runs the leakwatch package in QGIS's Python and adds the results as temporary GeoJSON layers.
+tracker=https://github.com/mvittorio-dev/oil-gas-leak-watch/issues
+repository=https://github.com/mvittorio-dev/oil-gas-leak-watch
+tags=oil and gas,ogc api,geojson
+experimental=True

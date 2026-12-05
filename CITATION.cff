@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "oil-gas-leak-watch: Onshore and offshore oil and gas leak monitoring from satellites: Sentinel-2 methane plumes (MBSP/MBMP) with emission rates, TROPOMI hotspots, Sentinel-1 oil-slick detection, commercial-data ingestion (GHGSat, Carbon Mapper, EMIT, IMEO), attribution and persistence"
+authors:
+  - family-names: Vittorio
+    given-names: Michele
+    orcid: "https://orcid.org/0000-0002-4980-8452"
+version: 0.1.0
+date-released: "2026-12-05"
+license: MIT
+repository-code: "https://github.com/mvittorio-dev/oil-gas-leak-watch"
+keywords: ["methane", "oil-spill", "sentinel-2", "sentinel-1", "tropomi", "remote-sensing", "oil-and-gas", "emissions-monitoring"]
