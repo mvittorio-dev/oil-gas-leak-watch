@@ -100,9 +100,9 @@ Detections are leads for verification, not findings of wrongdoing. Sentinel-2 de
 
 ## References
 
-- Varon, D. J., Jervis, D., McKeever, J., Spence, I., Gains, D., & Jacob, D. J. (2021). High-frequency monitoring of anomalous methane point sources with multispectral Sentinel-2 satellite observations. *Atmospheric Measurement Techniques*, 14, 2771–2785. https://doi.org/10.5194/amt-14-2771-2021
+- Varon, D. J., Jervis, D., McKeever, J., Spence, I., Gains, D., & Jacob, D. J. (2021). High-frequency monitoring of anomalous methane point sources with multispectral Sentinel-2 satellite observations. *Atmospheric Measurement Techniques*, 14(4), 2771–2785. https://doi.org/10.5194/amt-14-2771-2021
   Defines the MBSP and MBMP retrievals in `methane_s2.py` and their detection limits.
-- Varon, D. J., Jacob, D. J., McKeever, J., Jervis, D., Durak, B. O. A., Xia, Y., & Huang, Y. (2018). Quantifying methane point sources from fine-scale satellite observations of atmospheric methane plumes. *Atmospheric Measurement Techniques*, 11, 5673–5686. https://doi.org/10.5194/amt-11-5673-2018
+- Varon, D. J., Jacob, D. J., McKeever, J., Jervis, D., Durak, B. O. A., Xia, Y., & Huang, Y. (2018). Quantifying methane point sources from fine-scale satellite observations of atmospheric methane plumes. *Atmospheric Measurement Techniques*, 11(10), 5673–5686. https://doi.org/10.5194/amt-11-5673-2018
   The integrated mass enhancement (IME) source-rate method and effective-wind calibration used in `ime_source_rate`.
 - Gorroño, J., Varon, D. J., Irakulis-Loitxate, I., & Guanter, L. (2023). Understanding the potential of Sentinel-2 for monitoring methane point emissions. *Atmospheric Measurement Techniques*, 16(1), 89–107. https://doi.org/10.5194/amt-16-89-2023
   Quantifies Sentinel-2 detection limits and error sources and shows that wind dominates the error for single plumes; the reason `calibration.wind_scenarios` exists.
@@ -110,9 +110,9 @@ Detections are leads for verification, not findings of wrongdoing. Sentinel-2 de
   Shows TROPOMI can find the largest oil and gas releases worldwide; the role of `tropomi.py` as the tip-off stage.
 - Thorpe, A. K., et al. (2023). Attribution of individual methane and carbon dioxide emission sources using EMIT observations from space. *Science Advances*, 9(46), eadh2391. https://doi.org/10.1126/sciadv.adh2391
   Demonstrates facility-scale attribution with EMIT, one of the providers whose detections `detections.py` ingests.
-- Solberg, A. H. S., Storvik, G., Solberg, R., & Volden, E. (1999). Automatic detection of oil spills in ERS SAR images. *IEEE Transactions on Geoscience and Remote Sensing*, 37, 1916–1924.
+- Solberg, A. H. S., Storvik, G., Solberg, R., & Volden, E. (1999). Automatic detection of oil spills in ERS SAR images. *IEEE Transactions on Geoscience and Remote Sensing*, 37(4), 1916–1924. https://doi.org/10.1109/36.774704
   The dark-spot, feature and classification framework that `sar_slicks.py` follows.
-- Brekke, C., & Solberg, A. H. S. (2005). Oil spill detection by satellite remote sensing. *Remote Sensing of Environment*, 95, 1–13.
+- Brekke, C., & Solberg, A. H. S. (2005). Oil spill detection by satellite remote sensing. *Remote Sensing of Environment*, 95(1), 1–13. https://doi.org/10.1016/j.rse.2004.11.015
   Review of SAR oil-spill detection and look-alikes; the basis for the wind-dependent down-weighting of low-wind spots.
 
 ## Citation and license
