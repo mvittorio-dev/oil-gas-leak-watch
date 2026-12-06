@@ -131,3 +131,18 @@ def test_cli(tmp_path):
     assert main(["sources", str(tmp_path / "det.csv"), str(tmp_path / "src.csv")]) == 0
     assert main(["export", str(tmp_path / "layers")]) == 0
     assert (tmp_path / "layers" / "oil_slicks.geojson").exists()
+
+
+def test_calibration_presets():
+    from leakwatch.calibration import (preset_table, s2_sensitivity, solar_zenith, ueff, wind_scenarios)
+    assert s2_sensitivity(40, 0, "S2A") == pytest.approx(0.029 / 0.65)
+    assert s2_sensitivity(60, 0, "S2A") > s2_sensitivity(20, 0, "S2A")      # longer light path
+    assert 20 < solar_zenith(31.9, 196) < 26 and solar_zenith(31.9, 15) > 50
+    assert ueff(4.0) == pytest.approx(0.33 * 4 + 0.45)
+    w = wind_scenarios(4.0)
+    assert w["low"] < w["central"] < w["high"]
+    with pytest.raises(ValueError):
+        s2_sensitivity(80)
+    with pytest.raises(ValueError):
+        s2_sensitivity(30, satellite="S2C")
+    assert {"sensitivity_S2A", "sensitivity_S2B"} <= set(preset_table().columns)

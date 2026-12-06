@@ -59,14 +59,40 @@ Without `--data`, the layers come from the synthetic demo and every feature carr
 - **Commercial:** GHGSat and other providers' detection exports. Load them with `normalize`, and check the auto-detected column mapping against the provider's documentation.
 - **Infrastructure for attribution:** national well and facility registers, and pipeline datasets.
 
-## Calibration you must supply
+## Calibration: starting values you can change
 
-Two factors are required arguments with no defaults, because a wrong default would silently bias every result:
+The quantification needs two calibrations. They are required arguments with no hidden defaults, because a wrong value biases every rate. `leakwatch.calibration` gives starting values derived from the published Sentinel-2 calibration, adjusted for place, season and weather:
 
-1. `sensitivity`: the radiative-transfer factor converting the Sentinel-2 band signal to a methane column for your scene geometry and atmosphere.
-2. `ueff_slope`, `ueff_intercept`: the effective-wind relation for your instrument and pixel size (Varon et al. 2018).
+**1. Sensitivity** (fractional band-12 signal per mol/m² of methane). Varon et al. (2021) give, for nadir view, a solar zenith angle (SZA) of 40° and sea level, a signal of −0.029 (Sentinel-2A) and −0.022 (Sentinel-2B) for a doubling of the 0.65 mol/m² background column: about 0.045 and 0.034 per mol/m². Absorption grows with the light path, so `s2_sensitivity(sza, vza, satellite)` scales these by the two-way air-mass factor 1/cos(SZA) + 1/cos(VZA). The sun angle depends on latitude and season; `solar_zenith(lat, day_of_year)` computes it at the 10:30 Sentinel-2 overpass.
 
-The demo values are labelled illustrative and apply only to the synthetic scene.
+Sentinel-2A / 2B sensitivity at the overpass, view angle 5°, by region and month (SZA → S2A / S2B):
+
+| Region | Lat | Jan | Apr | Jul | Oct |
+|---|---|---|---|---|---|
+| Permian Basin (USA) | +31.9 | 57° → 0.055 / 0.042 | 31° → 0.042 / 0.032 | 23° → 0.040 / 0.031 | 47° → 0.048 / 0.036 |
+| Hassi Messaoud (Algeria) | +31.7 | 57° → 0.055 / 0.042 | 30° → 0.042 / 0.032 | 22° → 0.040 / 0.031 | 47° → 0.048 / 0.036 |
+| Korpezhe / South Caspian (Turkmenistan) | +38.5 | 63° → 0.063 / 0.048 | 35° → 0.043 / 0.033 | 26° → 0.041 / 0.031 | 52° → 0.051 / 0.039 |
+| Kuwait / Basra (Gulf) | +29.5 | 55° → 0.053 / 0.041 | 29° → 0.042 / 0.032 | 22° → 0.040 / 0.030 | 45° → 0.047 / 0.035 |
+| Niger Delta (Nigeria) | +5.0 | 34° → 0.043 / 0.033 | 23° → 0.040 / 0.031 | 27° → 0.041 / 0.031 | 27° → 0.041 / 0.031 |
+| Alberta (Canada) | +55.0 | 79° → sun too low | 49° → 0.049 / 0.037 | 38° → 0.044 / 0.033 | 67° → 0.070 / 0.053 |
+| West Siberia (Russia) | +61.0 | 84° → sun too low | 54° → 0.052 / 0.040 | 42° → 0.046 / 0.035 | 73° → 0.085 / 0.064 |
+| Neuquen / Vaca Muerta (Argentina) | -38.5 | 26° → 0.041 / 0.031 | 52° → 0.051 / 0.039 | 64° → 0.063 / 0.048 | 35° → 0.043 / 0.033 |
+| Cooper Basin (Australia) | -27.8 | 21° → 0.040 / 0.030 | 43° → 0.046 / 0.035 | 54° → 0.052 / 0.040 | 28° → 0.041 / 0.031 |
+
+Low sun (winter at high latitude) lengthens the light path and raises the sensitivity, but the scenes are darker and noisier; `s2_sensitivity` refuses solar zenith angles of 75° or more (sun below 15°). Snow, wet soil and water are dark in the SWIR and fail regardless of the number above. These values are an optically thin approximation without aerosols, water vapour or terrain height: use them to screen and to rank, and run a radiative-transfer model for rates you will report. Sentinel-2C has no published reference value yet.
+
+**2. Effective wind.** Varon et al. (2021) calibrated `U_eff = 0.33 × U10 + 0.45` m/s for Sentinel-2 20 m pixels (`UEFF_S2_VARON2021`). Take U10 for the image time from a reanalysis such as ERA5. Wind is the largest single error source for individual plumes over homogeneous surfaces (Gorroño et al. 2023), so `wind_scenarios(u10)` returns low, central and high values (±50% by default) to carry through:
+
+```python
+from leakwatch.calibration import s2_sensitivity, solar_zenith, wind_scenarios, UEFF_S2_VARON2021
+sza = solar_zenith(lat=31.9, day_of_year=196)            # Permian, mid-July: about 23°
+sens = s2_sensitivity(sza, vza_deg=5, satellite="S2A")    # about 0.040 per mol/m2
+for label, u10 in wind_scenarios(4.0).items():            # U10 from ERA5 for the image hour
+    est = ime_source_rate(column_enhancement(signal, sens), mask, 20, u10, **UEFF_S2_VARON2021)
+    print(label, round(est.rate_kg_h))
+```
+
+Edit `REGIONS`, `MONTHS` or the reference values to match your area and your own radiative-transfer results. The synthetic demo uses its own illustrative values, which apply only to the synthetic scene.
 
 ## Responsible use
 
@@ -78,6 +104,8 @@ Detections are leads for verification, not findings of wrongdoing. Sentinel-2 de
   Defines the MBSP and MBMP retrievals in `methane_s2.py` and their detection limits.
 - Varon, D. J., Jacob, D. J., McKeever, J., Jervis, D., Durak, B. O. A., Xia, Y., & Huang, Y. (2018). Quantifying methane point sources from fine-scale satellite observations of atmospheric methane plumes. *Atmospheric Measurement Techniques*, 11, 5673–5686. https://doi.org/10.5194/amt-11-5673-2018
   The integrated mass enhancement (IME) source-rate method and effective-wind calibration used in `ime_source_rate`.
+- Gorroño, J., Varon, D. J., Irakulis-Loitxate, I., & Guanter, L. (2023). Understanding the potential of Sentinel-2 for monitoring methane point emissions. *Atmospheric Measurement Techniques*, 16(1), 89–107. https://doi.org/10.5194/amt-16-89-2023
+  Quantifies Sentinel-2 detection limits and error sources and shows that wind dominates the error for single plumes; the reason `calibration.wind_scenarios` exists.
 - Lauvaux, T., Giron, C., Mazzolini, M., d'Aspremont, A., Duren, R., Cusworth, D., Shindell, D., & Ciais, P. (2022). Global assessment of oil and gas methane ultra-emitters. *Science*, 375(6580), 557–561. https://doi.org/10.1126/science.abj4351
   Shows TROPOMI can find the largest oil and gas releases worldwide; the role of `tropomi.py` as the tip-off stage.
 - Thorpe, A. K., et al. (2023). Attribution of individual methane and carbon dioxide emission sources using EMIT observations from space. *Science Advances*, 9(46), eadh2391. https://doi.org/10.1126/sciadv.adh2391
