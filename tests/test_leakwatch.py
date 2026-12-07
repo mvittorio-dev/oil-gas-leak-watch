@@ -146,3 +146,26 @@ def test_calibration_presets():
     with pytest.raises(ValueError):
         s2_sensitivity(30, satellite="S2C")
     assert {"sensitivity_S2A", "sensitivity_S2B"} <= set(preset_table().columns)
+
+
+def test_flat_or_empty_field_has_no_plume():
+    import warnings
+    import numpy as np
+    from leakwatch.methane_s2 import plume_mask
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        assert plume_mask(np.zeros((40, 40))).sum() == 0
+        assert plume_mask(np.full((40, 40), np.nan)).sum() == 0
+
+
+def test_detection_without_coordinates_is_not_attributed():
+    import numpy as np
+    import pandas as pd
+    from leakwatch.attribution import attribute, persistent_sources
+    assets = pd.DataFrame({"asset_id": ["A"], "lon": [6.0], "lat": [31.8]})
+    det = pd.DataFrame({"lon": [np.nan, 6.001], "lat": [np.nan, 31.801]})
+    out = attribute(det, assets)
+    assert out["asset_id"].isna().tolist() == [True, False] and out["asset_id"].iat[1] == "A"
+    assert attribute(det, assets.iloc[:0])["asset_id"].isna().all()
+    empty = persistent_sources(pd.DataFrame({"lon": [], "lat": [], "time": [], "provider": [], "rate_kg_h": []}))
+    assert empty.empty and "persistent" in empty

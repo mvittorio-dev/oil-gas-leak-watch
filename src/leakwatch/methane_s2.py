@@ -61,8 +61,15 @@ def column_enhancement(signal: np.ndarray, sensitivity: float) -> np.ndarray:
 
 
 def robust_z(x: np.ndarray) -> np.ndarray:
+    """(x - median) / (1.4826 * MAD). Returns zeros for a constant or empty field, where
+    no pixel stands out, instead of dividing by zero."""
+    x = np.asarray(x, float)
+    if not np.isfinite(x).any():
+        return np.zeros_like(x)
     med = np.nanmedian(x)
     mad = 1.4826 * np.nanmedian(np.abs(x - med))
+    if not mad > 0:
+        return np.zeros_like(x)
     return (x - med) / mad
 
 

@@ -43,6 +43,9 @@ def attribute(detections: pd.DataFrame, assets: pd.DataFrame, max_km: float = 2.
     out = detections.copy()
     ids, dists, ok = [], [], []
     for _, d in detections.iterrows():
+        if pd.isna(d["lon"]) or pd.isna(d["lat"]) or assets.empty:
+            ids.append(None); dists.append(np.nan); ok.append(None)   # nothing to attribute
+            continue
         km = haversine_km(d["lon"], d["lat"], assets["lon"].to_numpy(), assets["lat"].to_numpy())
         order = np.argsort(km)
         chosen, flag = None, None
@@ -71,7 +74,8 @@ def persistent_sources(detections: pd.DataFrame, radius_km: float = 0.5, min_det
     from sklearn.cluster import DBSCAN
     d = detections.dropna(subset=["lon", "lat"]).copy()
     if d.empty:
-        return pd.DataFrame()
+        return pd.DataFrame(columns=["source_id", "lon", "lat", "detections", "providers", "first_seen",
+                                     "last_seen", "median_rate_kg_h", "span_days", "persistent"])
     X = np.radians(d[["lat", "lon"]].to_numpy())
     d["source"] = DBSCAN(eps=radius_km / R_EARTH_KM, min_samples=1, metric="haversine").fit_predict(X)
     t = pd.to_datetime(d["time"], utc=True)
