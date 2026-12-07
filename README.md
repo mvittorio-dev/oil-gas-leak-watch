@@ -98,6 +98,10 @@ Edit `REGIONS`, `MONTHS` or the reference values to match your area and your own
 
 Detections are leads for verification, not findings of wrongdoing. Sentinel-2 detects only large sources, of the order of tonnes per hour over favourable, homogeneous surfaces (Varon et al. 2021). Bright or heterogeneous surfaces cause false positives. Radar look-alikes (low wind, biogenic films, rain cells) are common. Attribution to a facility is a hypothesis until confirmed on site or by the operator. Publish uncertainties with every rate.
 
+## Learning with this repo
+
+If you are studying satellite emissions monitoring, this repo doubles as a course module: how Sentinel-2 sees methane, how a plume becomes a rate (and why the wind decides the error), oil slicks in radar, and the line between a detection and an accusation. The questions and exercises are in [LEARNING.md](LEARNING.md), with answer sketches you can open after trying them. Corrections and better answers are welcome.
+
 ## References
 
 - Varon, D. J., Jervis, D., McKeever, J., Spence, I., Gains, D., & Jacob, D. J. (2021). High-frequency monitoring of anomalous methane point sources with multispectral Sentinel-2 satellite observations. *Atmospheric Measurement Techniques*, 14(4), 2771–2785. https://doi.org/10.5194/amt-14-2771-2021
